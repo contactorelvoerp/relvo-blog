@@ -58,6 +58,11 @@ export default config({
           label: 'Autor',
           defaultValue: 'Equipo Relvo',
         }),
+        unlisted: fields.checkbox({
+          label: 'Borrador no listado',
+          description: 'Accesible por URL, sin indexación ni presencia en portada, RSS o sitemap.',
+          defaultValue: false,
+        }),
         featured: fields.checkbox({
           label: 'Destacado en portada',
           defaultValue: false,
