@@ -10,13 +10,17 @@ import { BLOG_PATH, SITE_NAME, absoluteUrl, breadcrumb, formatDate, orgRef, para
 
 export async function getStaticPaths() {
   const sorted = await getPosts()
-  return sorted.map((post, i) => ({
+  const unlisted = (await getPosts(true)).filter((post) => post.entry.unlisted)
+  return [...sorted.map((post, i) => ({
     params: { slug: post.slug },
     props: {
       prev: sorted[i + 1] ? { slug: sorted[i + 1].slug, title: sorted[i + 1].entry.title } : null,
       next: sorted[i - 1] ? { slug: sorted[i - 1].slug, title: sorted[i - 1].entry.title } : null,
     },
-  }))
+  })), ...unlisted.map((post) => ({
+    params: { slug: post.slug },
+    props: { prev: null, next: null },
+  }))]
 }
 
 const { slug } = Astro.params
@@ -61,7 +65,7 @@ const graph = [
 ]
 ---
 
-<BaseLayout title={`${post.title} | Blog de ${SITE_NAME}`} description={description} path={path} image={cover ? versioned(cover) : '/og/blog-es.png'} imageAlt={post.title} type="article" graph={graph}>
+<BaseLayout title={`${post.title} | Blog de ${SITE_NAME}`} description={description} path={path} image={cover ? versioned(cover) : '/og/blog-es.png'} imageAlt={post.title} type="article" graph={post.unlisted ? [] : graph} noindex={post.unlisted}>
   <article class="article">
     <header class="section band band--first art-head">
       <nav aria-label="Migas de pan">
@@ -70,6 +74,7 @@ const graph = [
           <li>{category}</li>
         </ol>
       </nav>
+      {post.unlisted && <p role="note">[PROPUESTA] Borrador no listado · En revisión editorial</p>}
       <h1 class="art-head__title">{post.title}</h1>
       {lead.map((p) => <p class="art-head__lead">{p}</p>)}
       <p class="art-head__meta">
